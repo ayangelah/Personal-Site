@@ -853,50 +853,48 @@
           <h1>Code Portfolio</h1>
           <ul>
             <li id="shortcut-learning">
-              <label><b>Shortcut Learning in Gemma 2</b></label>
-              <i name="date">In progress</i>
+              <label><b>Shortcut Learning in Gemma 2: When the Easier Question Wins</b></label>
+              <i name="date">2026</i>
               <div class="tags">
                 <span class="tag tag-coral">Shortcut Learning</span>
-                <span class="tag tag-lavender">Mechanistic Interpretability</span>
+                <span class="tag tag-lavender">Fine-Tuning Generalization</span>
                 <span class="tag tag-sky">LoRA</span>
                 <span class="tag tag-teal">Gemma 2 2B</span>
               </div>
-              <p name="description">I'm investigating whether fine-tuning teaches a model to rely on
-                an irrelevant answer cue. In a paired multiple-choice task, Gemma 2 2B is instructed
-                to answer Question A and ignore Question B. I fine-tune LoRA adapters with A and B's
-                correct answers in the same option, then swap only B's answer positions in matched
-                evaluation prompts to test whether that cue affects the model's answers to A.</p>
-              <p name="description">In the notebook's saved 100-pair evaluation, accuracy was
-                <b>76% with aligned answers</b> and <b>44% with conflicting answers</b>.
-                I also compare attention-head outputs across the matched prompts, ranking all
-                208 heads and using paired bootstrap resampling to check how consistently candidate
-                heads stand out.</p>
-              <figure class="project-figure shortcut-margins">
-                <a href="./attachments/Portfolio/shortcut_learning_margins.png" target="_blank" rel="noopener" aria-label="Open the shortcut learning paired-margin plot at full size">
-                  <img class="embeddedvideo" src="./attachments/Portfolio/shortcut_learning_margins.png" width="571" height="432" loading="lazy"
-                    alt="Scatter plot of 100 question pairs showing the correct-A logit margin with aligned answers minus the margin with conflicting answers. Most points lie to the right of zero."
-                    aria-describedby="shortcut-margins-note">
-                </a>
-                <figcaption id="shortcut-margins-note">Each dot is one matched question pair.
-                  Positive values mean alignment increased the logit margin for A's correct answer;
-                  the dashed gray line marks zero and the red line marks the mean.
-                  <a class="portfoliolink" href="./attachments/Portfolio/shortcut_learning_margins.png" target="_blank" rel="noopener">View full-size plot</a>.</figcaption>
-              </figure>
+              <p name="description">I replicated and extended a shortcut-learning failure from Concept Ablation
+                Fine-Tuning (CAFT, Casademunt et al., 2025) in Gemma 2 2B. Each prompt pairs two trivia questions,
+                and each of the two answer options pairs one answer to each question. The prompt says to answer
+                Question A and ignore Question B. I fine-tuned LoRA adapters (3 seeds) on 200 items where A's and
+                B's correct answers always share an option, then tested on held-out items where they are split.</p>
+              <p name="description">The fine-tuned models answered A on its own at 95-97% but only
+                <b>46-61% once B pointed to the other option</b>. Retraining on the same items with B's answer
+                moved to the other option on half of them restored this to <b>92-94%</b>, so the answer
+                coincidence caused the drop. Four times more training data and removing the "ignore B"
+                instruction each changed accuracy by less than 10 points.</p>
+              <p name="description">The roughly 50% split was not noise: each item went the same way on all three
+                seeds for 80-86% of items, versus about 25% by chance. Re-pairing the test questions by difficulty
+                showed why. Even on pairs where the model answered both questions correctly when asked separately,
+                accuracy was <b>17% when B was the easier question and 72% when A was</b>, versus 44% for random
+                pairs. The model learned to pick the option holding the answer it is more confident in, a per-item
+                version of the feature-extractability effect described by Lovering et al. (2021). This would also
+                explain why CAFT's pairs of different tasks collapsed almost completely while my same-kind pairs
+                split near 50%.</p>
               <figure class="project-figure">
-                <a href="./attachments/Portfolio/shortcut_learning_heads.svg" target="_blank" rel="noopener" aria-label="Open the shortcut learning attention-head heatmap at full size">
-                  <img class="embeddedvideo" src="./attachments/Portfolio/shortcut_learning_heads.svg" width="1152" height="432" loading="lazy"
-                    alt="Heatmap of mean paired activation L2 distances across 26 layers and eight heads per layer, with the ten highest-scoring heads outlined. Layer 17 head 3 has the largest distance."
-                    aria-describedby="shortcut-heads-note">
+                <a href="./attachments/Portfolio/shortcut_learning_results.png" target="_blank" rel="noopener" aria-label="Open the shortcut learning results figure at full size">
+                  <img class="embeddedvideo" src="./attachments/Portfolio/shortcut_learning_results.png" width="1553" height="854" loading="lazy"
+                    alt="Left: accuracy on A when B's answer is in the other option. The shortcut model scores 54%, with 4x more data 51%, without the instruction 52%, and with the answer coincidence removed 93%. Right: on re-paired test questions the model knows, the shortcut model scores 17% when B is much easier, 44% for random pairs, and 72% when A is much easier; the control scores 75%, 93%, and 99%."
+                    aria-describedby="shortcut-results-note">
                 </a>
-                <figcaption id="shortcut-heads-note">Mean L2 distance between head outputs for
-                  aligned and conflicting prompts, measured at the final prompt token. Outlined
-                  cells are the ten highest scores. These activation differences identify heads
-                  for follow-up causal tests.
-                  <a class="portfoliolink" href="./attachments/Portfolio/shortcut_learning_heads.svg" target="_blank" rel="noopener">View full-size heatmap</a>.</figcaption>
+                <figcaption id="shortcut-results-note">Left: 145 held-out pairs whose two questions have different
+                  answer sets; bars are means of three seeds and dots are individual seeds. Right: the 400 test
+                  questions re-paired by difficulty (scored independently by the base model), restricted to pairs
+                  each model answers correctly one question at a time. Dashed lines mark chance.
+                  <a class="portfoliolink" href="./attachments/Portfolio/shortcut_learning_results.png" target="_blank" rel="noopener">View full-size figure</a>.</figcaption>
               </figure>
-              <p name="description"><b>Next:</b> rerun the revised dataset and test candidate heads
-                with causal ablations. The figures above are saved notebook diagnostics from an
-                ongoing, single-checkpoint study.</p>
+              <p name="description"><b>Limits:</b> one model, one LoRA setup, three seeds, and one family of trivia
+                questions. Every experiment is scripted, and the new code reproduces the original notebook's results
+                exactly. <b>Next:</b> check inside the model whether both candidate answers are represented at the
+                answer position, and whether their relative strength predicts its choice.</p>
             </li>
             <hr>
             <li id="r2d2">
